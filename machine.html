@@ -50,6 +50,14 @@
   .derived{display:grid;gap:9px;margin-top:14px}
   .drow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  input[type=number]{font:14px ui-monospace,monospace;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);width:120px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:7px;margin-top:12px}
+  .tk{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;
+    font:600 13px ui-monospace,monospace;white-space:nowrap}
+  .tk .bb{color:var(--blue)}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .hint a{color:var(--blue);text-decoration:none;border-bottom:1px dotted currentColor}
   @media (max-width:640px){
     body{padding:26px 14px calc(56px + env(safe-area-inset-bottom))}
     .panel{padding:15px}
@@ -62,6 +70,21 @@
 </style>
 </head>
 <body>
+<style>
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-8px 0 16px;
+  background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;font:600 13px/1 ui-monospace,monospace;padding:9px 13px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);text-decoration:none;background:var(--card)}
+.nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+<nav class="nav">
+  <a href="index.html">首页</a>
+  <a href="check.html">对奖</a>
+  <a href="lab.html">选号台</a>
+  <a href="machine.html" class="on">开奖机</a>
+  <a href="falsify.html">证伪</a>
+</nav>
 
 <div class="top">
   <div>
@@ -81,6 +104,23 @@
   </div>
   <div class="out" id="out"></div>
   <p class="lede" id="spinNote" style="margin-top:14px"></p>
+</section>
+
+<section>
+  <h2><span class="num">工具</span>按预算生成号码</h2>
+  <p class="lede">
+    输入预算，自动换算组数（每注 2 元），用同一台机器一次生成。机器是公平的，
+    所以它给出的就是随机号码——和你随手写的一样，不多一个优势，也不少一个。
+  </p>
+  <div class="row">
+    <input id="budget" type="number" min="2" max="2000" step="2" value="100" inputmode="numeric">
+    <button id="gen">生成号码</button>
+    <button id="copy" class="ghost">复制全部</button>
+  </div>
+  <p class="lede" id="genNote" style="margin-top:12px"></p>
+  <p class="hint">想要「少人买」的冷门号码？去 <a href="lab.html">选号台</a>——那边按拥挤度挑号，能把浮动奖分成抬高一点。
+    这一页只保证一件事：开出来的号码和任何选号法一样随机。</p>
+  <div class="grid" id="gen"></div>
 </section>
 
 <section>
@@ -285,8 +325,41 @@ function fillRules(){
   }
 }
 
+var lastBatch=[];
+function generateTickets(){
+  var budget=Math.max(2, Math.floor(+el("budget").value||0));
+  var n=Math.min(1000, Math.max(1, Math.floor(budget/2)));
+  lastBatch=[];
+  for(var i=0;i<n;i++) lastBatch.push(drawOnce());
+  var box=el("gen"); box.innerHTML="";
+  var shown=Math.min(n,60);
+  for(var k=0;k<shown;k++){
+    var d=lastBatch[k], div=document.createElement("div");
+    div.className="tk";
+    div.innerHTML = d.front.map(pad).join(" ")+" <span class='bb'>+"+pad(d.blue)+"</span>";
+    box.appendChild(div);
+  }
+  el("genNote").textContent = "预算 "+budget+" 元 → "+n+" 注"+
+    (n>shown ? "（只显示前 "+shown+" 注，点「复制全部」可拿到全部）" : "");
+}
+function copyAll(){
+  if(!lastBatch.length){ el("genNote").textContent="先点一次「生成号码」"; return; }
+  var txt=lastBatch.map(function(d){ return d.front.map(pad).join(" ")+" + "+pad(d.blue); }).join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      el("genNote").textContent="已复制 "+lastBatch.length+" 注到剪贴板";
+    }, function(){ el("genNote").textContent="复制失败，请手动选择文本"; });
+  } else {
+    el("genNote").textContent="这个浏览器不支持自动复制，请手动选择";
+  }
+}
+
 function main(){
   fillFp(); fillPick(); fillRules();
+  el("gen").addEventListener("click", generateTickets);
+  el("copy").addEventListener("click", copyAll);
+  el("budget").addEventListener("keydown", function(e){ if(e.key==="Enter") generateTickets(); });
+  generateTickets();
   el("spin").addEventListener("click", spin);
   el("spin100").addEventListener("click", function(){
     var hits=0, best=0, i;

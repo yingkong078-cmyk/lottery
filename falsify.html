@@ -68,6 +68,21 @@
 </style>
 </head>
 <body>
+<style>
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-8px 0 16px;
+  background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;font:600 13px/1 ui-monospace,monospace;padding:9px 13px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);text-decoration:none;background:var(--card)}
+.nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+<nav class="nav">
+  <a href="index.html">首页</a>
+  <a href="check.html">对奖</a>
+  <a href="lab.html">选号台</a>
+  <a href="machine.html">开奖机</a>
+  <a href="falsify.html" class="on">证伪</a>
+</nav>
 
 <header>
   <div class="kicker">数据证伪 · 双色球</div>

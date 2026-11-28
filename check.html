@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f3">
-<title>对奖 · 双色球</title>
+<title>对奖 · 双色球 / 3D</title>
 <style>
   :root{--ink:#1b1a17;--muted:#6d6862;--line:#ddd8ce;--bg:#faf8f3;--card:#fffdf9;
     --red:#b03a2b;--blue:#3b5b7a;--green:#2f6b4f;--amber:#8a6d3b}
@@ -13,127 +13,174 @@
     background:var(--bg);color:var(--ink);font:15.5px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
   h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
   .sub{color:var(--muted);margin:0 0 4px;font-size:14px}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-  .top a{font:13px ui-monospace,monospace;color:var(--blue);text-decoration:none;border-bottom:1px dotted currentColor}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;margin:16px 0}
-  .card h2{font-size:14px;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:0 0 12px}
-  select{font:14px ui-monospace,monospace;padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  .modes{display:flex;gap:8px;margin:16px 0 4px}
+  .modes button{flex:1;font:600 14px/1 inherit;padding:12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);cursor:pointer}
+  .modes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .card h2{font-size:13.5px;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:0 0 12px}
+  select{font:14px ui-monospace,monospace;padding:9px 10px;border-radius:8px;border:1px solid var(--line);
     background:var(--card);color:var(--ink);width:100%}
   .balls{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .b{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font:700 14px ui-monospace,monospace;background:#eee9dd;border:1px solid var(--line)}
+  .b{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font:700 15px ui-monospace,monospace;background:#eee9dd;border:1px solid var(--line)}
   .b.r{background:var(--red);color:#fff;border-color:var(--red)}
   .b.bl{background:var(--blue);color:#fff;border-color:var(--blue)}
-  .slots{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+  .plays{display:flex;gap:7px;margin-bottom:12px}
+  .plays button{flex:1;font:600 13px/1 inherit;padding:10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);cursor:pointer}
+  .plays button.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .slots{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}
   .s{width:38px;height:44px;border-radius:9px;border:1.5px dashed var(--line);display:flex;align-items:center;
     justify-content:center;font:700 16px ui-monospace,monospace;color:#b9b2a3;cursor:pointer;background:#fff}
   .s.on{border-style:solid;border-color:var(--red);color:var(--ink)}
+  .s.bl{border-color:rgba(59,91,122,.5)}
   .s.bl.on{border-color:var(--blue)}
   .s.active{box-shadow:0 0 0 3px rgba(176,58,43,.15)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
   .pad button{font:700 19px ui-monospace,monospace;padding:13px 0;border-radius:10px;border:1px solid var(--line);
     background:var(--card);color:var(--ink);cursor:pointer}
   .pad button:active{background:#eee9dd}
-  .pad button.wide{grid-column:span 2}
   .pad .del{color:var(--muted)}
-  .row{display:flex;gap:8px;margin-top:10px}
+  .row{display:flex;gap:8px;margin-top:10px;align-items:center}
   .row button{flex:1;font:600 14px/1 inherit;padding:13px;border-radius:10px;border:1px solid var(--ink);
     background:var(--ink);color:#fff;cursor:pointer}
   .row button.ghost{background:transparent;color:var(--ink)}
-  .list{margin-top:6px}
-  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .row label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .row input{width:64px;font:14px ui-monospace,monospace;padding:8px;border-radius:8px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink)}
+  .list{margin-top:4px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
   .item .nums{font:600 14px ui-monospace,monospace;letter-spacing:.02em}
   .item .res{font:600 13px ui-monospace,monospace}
   .win{color:var(--red)}
   .miss{color:#a39c8f}
   .total{display:flex;justify-content:space-between;padding-top:12px;font:600 15px ui-monospace,monospace}
   .hint{font-size:12.5px;color:var(--muted)}
-  .photo{margin-top:10px}
-  .photo img{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
-  .ocr{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-  .ocr button{font:600 13px/1 inherit;padding:10px 14px;border-radius:9px;border:1px solid var(--line);
-    background:var(--card);color:var(--muted);cursor:not-allowed}
   footer{margin-top:34px;font-size:12px;color:var(--muted);line-height:1.8}
 </style>
 </head>
 <body>
+<style>
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-8px 0 12px;
+  background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;font:600 13px/1 ui-monospace,monospace;padding:9px 13px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);text-decoration:none;background:var(--card)}
+.nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+<nav class="nav">
+  <a href="index.html">首页</a>
+  <a href="check.html" class="on">对奖</a>
+  <a href="lab.html">选号台</a>
+  <a href="machine.html">开奖机</a>
+  <a href="falsify.html">证伪</a>
+</nav>
 
 <div class="top">
-  <div>
-    <h1>对奖</h1>
-    <p class="sub">输入你的号码，直接对照最近一期开奖。</p>
-  </div>
-  <a href="index.html">← 返回</a>
+  <h1>对奖</h1>
+  <p class="sub">输入号码，直接对照最近一期开奖。</p>
+</div>
+
+<div class="modes">
+  <button data-m="ssq" class="on">双色球</button>
+  <button data-m="d3">福彩 3D</button>
 </div>
 
 <div class="card">
   <h2>开奖期号</h2>
   <select id="issue"></select>
   <div class="balls" id="draw"></div>
+  <p class="hint" id="drawNote" style="margin-top:10px"></p>
 </div>
 
 <div class="card">
-  <h2>你的号码（单式：6 红 + 1 蓝）</h2>
+  <h2 id="inputTitle">你的号码</h2>
+  <div class="plays" id="plays">
+    <button data-p="单选" class="on">单选</button>
+    <button data-p="组选3">组选3</button>
+    <button data-p="组选6">组选6</button>
+  </div>
   <div class="slots" id="slots"></div>
   <div class="pad" id="pad"></div>
+  <div class="row" id="multRow" style="display:none">
+    <label>倍数 <input id="mult" type="number" value="1" min="1" max="99"></label>
+  </div>
   <div class="row">
     <button id="add">加入并对奖</button>
     <button id="clear" class="ghost">清空</button>
   </div>
-  <p class="hint" style="margin-top:8px">点格子选中，再按数字键；每位填两位，填满自动跳到下一格。</p>
+  <p class="hint" id="inputHint" style="margin-top:8px"></p>
 </div>
 
 <div class="card">
-  <h2>拍照 / 截图对照</h2>
-  <div class="row">
-    <button class="ghost" id="pick">选择图片</button>
-  </div>
-  <input type="file" id="file" accept="image/*" capture="environment" style="display:none">
-  <div class="photo" id="photo"></div>
-  <div class="ocr">
-    <button id="ocrBtn" disabled>OCR 自动识别</button>
-    <span class="hint">需要先安装识别模块（约 4 MB），并且识别结果必须逐位核对。</span>
-  </div>
-</div>
-
-<div class="card">
-  <h2>本次对奖</h2>
+  <h2>对奖结果</h2>
   <div class="list" id="list"><p class="hint">还没有添加号码。</p></div>
   <div class="total" id="total" style="display:none"><span>合计</span><span id="sum">0 元</span></div>
 </div>
 
 <footer>
-  <p>奖金按所选期号的实际开奖金额计算：一、二等奖用当期真实单注奖金，三至六等奖为固定奖金。</p>
+  <p>双色球：一、二等奖用当期真实单注奖金，三至六等奖为固定奖金。</p>
+  <p>福彩 3D：单选 1040 元、组选3 346 元、组选6 173 元，全部为固定奖金，乘以倍数。</p>
   <p>号码只存在你的浏览器里，不会上传到任何地方。</p>
 </footer>
 
 <script>
 (function(){
 "use strict";
-var DATA = {"draws":[{"code":"2026107","date":"2026-09-15","front":[1,5,9,17,24,33],"back":[4],"prize1":6900239.0,"prize2":85854.0},{"code":"2026108","date":"2026-09-17","front":[6,11,13,14,20,28],"back":[16],"prize1":10000000.0,"prize2":276194.0},{"code":"2026109","date":"2026-09-20","front":[9,12,15,26,30,33],"back":[6],"prize1":8207986.0,"prize2":175876.0},{"code":"2026110","date":"2026-09-22","front":[2,5,16,19,26,32],"back":[14],"prize1":6654980.0,"prize2":143495.0},{"code":"2026111","date":"2026-09-24","front":[6,7,14,22,31,32],"back":[5],"prize1":10000000.0,"prize2":179971.0},{"code":"2026112","date":"2026-09-27","front":[1,4,11,12,17,29],"back":[11],"prize1":7218903.0,"prize2":135299.0},{"code":"2026113","date":"2026-09-29","front":[3,4,20,24,29,30],"back":[11],"prize1":6845689.0,"prize2":139824.0},{"code":"2026114","date":"2026-10-06","front":[7,18,23,24,29,31],"back":[10],"prize1":5775578.0,"prize2":80181.0},{"code":"2026115","date":"2026-10-08","front":[4,13,14,18,22,24],"back":[3],"prize1":6031127.0,"prize2":147585.0},{"code":"2026116","date":"2026-10-11","front":[10,19,24,27,28,33],"back":[12],"prize1":8754806.0,"prize2":366680.0},{"code":"2026117","date":"2026-10-13","front":[4,11,14,22,26,27],"back":[4],"prize1":6640325.0,"prize2":122209.0},{"code":"2026118","date":"2026-10-15","front":[5,21,22,23,28,31],"back":[14],"prize1":8783740.0,"prize2":295604.0},{"code":"2026119","date":"2026-10-18","front":[12,22,23,25,27,30],"back":[4],"prize1":10000000.0,"prize2":472442.0},{"code":"2026120","date":"2026-10-20","front":[13,14,16,18,20,31],"back":[3],"prize1":7232345.0,"prize2":344025.0},{"code":"2026121","date":"2026-10-22","front":[2,7,20,24,26,30],"back":[2],"prize1":8113808.0,"prize2":324355.0},{"code":"2026122","date":"2026-10-25","front":[1,2,4,17,19,30],"back":[9],"prize1":6823202.0,"prize2":138721.0},{"code":"2026123","date":"2026-10-27","front":[4,5,20,21,26,30],"back":[12],"prize1":8447916.0,"prize2":224473.0},{"code":"2026124","date":"2026-10-29","front":[3,11,17,22,23,29],"back":[9],"prize1":6656899.0,"prize2":75313.0},{"code":"2026125","date":"2026-11-01","front":[4,6,10,15,26,27],"back":[11],"prize1":6100438.0,"prize2":117693.0},{"code":"2026126","date":"2026-11-03","front":[9,10,13,22,29,32],"back":[12],"prize1":9014860.0,"prize2":157816.0},{"code":"2026127","date":"2026-11-05","front":[13,14,19,25,29,32],"back":[12],"prize1":10000000.0,"prize2":360377.0},{"code":"2026128","date":"2026-11-08","front":[5,6,10,25,27,30],"back":[11],"prize1":10000000.0,"prize2":175266.0},{"code":"2026129","date":"2026-11-10","front":[3,9,16,20,25,30],"back":[5],"prize1":2127659.0,"prize2":65451.0},{"code":"2026130","date":"2026-11-12","front":[1,2,6,16,20,28],"back":[2],"prize1":7754218.0,"prize2":193655.0},{"code":"2026131","date":"2026-11-15","front":[1,10,19,26,31,33],"back":[15],"prize1":10000000.0,"prize2":335881.0},{"code":"2026132","date":"2026-11-17","front":[5,9,13,17,18,21],"back":[11],"prize1":6848394.0,"prize2":132372.0},{"code":"2026133","date":"2026-11-19","front":[7,10,11,14,21,26],"back":[13],"prize1":5882352.0,"prize2":152892.0},{"code":"2026134","date":"2026-11-22","front":[4,5,10,17,21,32],"back":[8],"prize1":6115183.0,"prize2":102382.0},{"code":"2026135","date":"2026-11-24","front":[2,10,16,22,26,30],"back":[8],"prize1":6629354.0,"prize2":140835.0},{"code":"2026136","date":"2026-11-26","front":[9,11,22,27,30,33],"back":[5],"prize1":7654058.0,"prize2":168282.0}]};
-var DRAWS = DATA.draws;
-var FIXED = {"三等奖":3000,"四等奖":200,"五等奖":10,"六等奖":5};
+var DATA = {"ssq":[{"code":"2026136","date":"2026-11-26","front":[9,11,22,27,30,33],"back":[5],"prize1":7654058.0,"prize2":168282.0},{"code":"2026135","date":"2026-11-24","front":[2,10,16,22,26,30],"back":[8],"prize1":6629354.0,"prize2":140835.0},{"code":"2026134","date":"2026-11-22","front":[4,5,10,17,21,32],"back":[8],"prize1":6115183.0,"prize2":102382.0},{"code":"2026133","date":"2026-11-19","front":[7,10,11,14,21,26],"back":[13],"prize1":5882352.0,"prize2":152892.0},{"code":"2026132","date":"2026-11-17","front":[5,9,13,17,18,21],"back":[11],"prize1":6848394.0,"prize2":132372.0},{"code":"2026131","date":"2026-11-15","front":[1,10,19,26,31,33],"back":[15],"prize1":10000000.0,"prize2":335881.0},{"code":"2026130","date":"2026-11-12","front":[1,2,6,16,20,28],"back":[2],"prize1":7754218.0,"prize2":193655.0},{"code":"2026129","date":"2026-11-10","front":[3,9,16,20,25,30],"back":[5],"prize1":2127659.0,"prize2":65451.0},{"code":"2026128","date":"2026-11-08","front":[5,6,10,25,27,30],"back":[11],"prize1":10000000.0,"prize2":175266.0},{"code":"2026127","date":"2026-11-05","front":[13,14,19,25,29,32],"back":[12],"prize1":10000000.0,"prize2":360377.0},{"code":"2026126","date":"2026-11-03","front":[9,10,13,22,29,32],"back":[12],"prize1":9014860.0,"prize2":157816.0},{"code":"2026125","date":"2026-11-01","front":[4,6,10,15,26,27],"back":[11],"prize1":6100438.0,"prize2":117693.0},{"code":"2026124","date":"2026-10-29","front":[3,11,17,22,23,29],"back":[9],"prize1":6656899.0,"prize2":75313.0},{"code":"2026123","date":"2026-10-27","front":[4,5,20,21,26,30],"back":[12],"prize1":8447916.0,"prize2":224473.0},{"code":"2026122","date":"2026-10-25","front":[1,2,4,17,19,30],"back":[9],"prize1":6823202.0,"prize2":138721.0},{"code":"2026121","date":"2026-10-22","front":[2,7,20,24,26,30],"back":[2],"prize1":8113808.0,"prize2":324355.0},{"code":"2026120","date":"2026-10-20","front":[13,14,16,18,20,31],"back":[3],"prize1":7232345.0,"prize2":344025.0},{"code":"2026119","date":"2026-10-18","front":[12,22,23,25,27,30],"back":[4],"prize1":10000000.0,"prize2":472442.0},{"code":"2026118","date":"2026-10-15","front":[5,21,22,23,28,31],"back":[14],"prize1":8783740.0,"prize2":295604.0},{"code":"2026117","date":"2026-10-13","front":[4,11,14,22,26,27],"back":[4],"prize1":6640325.0,"prize2":122209.0},{"code":"2026116","date":"2026-10-11","front":[10,19,24,27,28,33],"back":[12],"prize1":8754806.0,"prize2":366680.0},{"code":"2026115","date":"2026-10-08","front":[4,13,14,18,22,24],"back":[3],"prize1":6031127.0,"prize2":147585.0},{"code":"2026114","date":"2026-10-06","front":[7,18,23,24,29,31],"back":[10],"prize1":5775578.0,"prize2":80181.0},{"code":"2026113","date":"2026-09-29","front":[3,4,20,24,29,30],"back":[11],"prize1":6845689.0,"prize2":139824.0},{"code":"2026112","date":"2026-09-27","front":[1,4,11,12,17,29],"back":[11],"prize1":7218903.0,"prize2":135299.0},{"code":"2026111","date":"2026-09-24","front":[6,7,14,22,31,32],"back":[5],"prize1":10000000.0,"prize2":179971.0},{"code":"2026110","date":"2026-09-22","front":[2,5,16,19,26,32],"back":[14],"prize1":6654980.0,"prize2":143495.0},{"code":"2026109","date":"2026-09-20","front":[9,12,15,26,30,33],"back":[6],"prize1":8207986.0,"prize2":175876.0},{"code":"2026108","date":"2026-09-17","front":[6,11,13,14,20,28],"back":[16],"prize1":10000000.0,"prize2":276194.0},{"code":"2026107","date":"2026-09-15","front":[1,5,9,17,24,33],"back":[4],"prize1":6900239.0,"prize2":85854.0}],"d3":[{"code":"2026318","date":"2026-11-28","digits":[2,2,6]},{"code":"2026317","date":"2026-11-27","digits":[3,0,0]},{"code":"2026316","date":"2026-11-26","digits":[1,4,5]},{"code":"2026315","date":"2026-11-25","digits":[7,6,6]},{"code":"2026314","date":"2026-11-24","digits":[5,8,4]},{"code":"2026313","date":"2026-11-23","digits":[3,4,6]},{"code":"2026312","date":"2026-11-22","digits":[4,0,8]},{"code":"2026311","date":"2026-11-21","digits":[8,1,5]},{"code":"2026310","date":"2026-11-20","digits":[3,1,8]},{"code":"2026309","date":"2026-11-19","digits":[1,5,6]},{"code":"2026308","date":"2026-11-18","digits":[0,4,1]},{"code":"2026307","date":"2026-11-17","digits":[6,0,1]},{"code":"2026306","date":"2026-11-16","digits":[4,3,2]},{"code":"2026305","date":"2026-11-15","digits":[2,0,0]},{"code":"2026304","date":"2026-11-14","digits":[8,2,3]},{"code":"2026303","date":"2026-11-13","digits":[0,6,9]},{"code":"2026302","date":"2026-11-12","digits":[4,2,8]},{"code":"2026301","date":"2026-11-11","digits":[8,4,9]},{"code":"2026300","date":"2026-11-10","digits":[1,9,0]},{"code":"2026299","date":"2026-11-09","digits":[3,8,2]},{"code":"2026298","date":"2026-11-08","digits":[0,8,5]},{"code":"2026297","date":"2026-11-07","digits":[1,2,3]},{"code":"2026296","date":"2026-11-06","digits":[9,0,7]},{"code":"2026295","date":"2026-11-05","digits":[7,4,1]},{"code":"2026294","date":"2026-11-04","digits":[2,6,1]},{"code":"2026293","date":"2026-11-03","digits":[1,8,5]},{"code":"2026292","date":"2026-11-02","digits":[9,9,3]},{"code":"2026291","date":"2026-11-01","digits":[0,8,6]},{"code":"2026290","date":"2026-10-31","digits":[7,3,5]},{"code":"2026289","date":"2026-10-30","digits":[8,4,3]}]};
+var SSQ = DATA.ssq, D3 = DATA.d3;
+var SSQ_FIXED = {"三等奖":3000,"四等奖":200,"五等奖":10,"六等奖":5};
+var D3_PRIZE = {"单选":1040,"组选3":346,"组选6":173};
+var D3_COST = 2;
 
 function el(id){return document.getElementById(id);}
 function pad2(x){return (x<10?"0":"")+x;}
 
-var state = {issue: DRAWS.length-1, slots:[null,null,null,null,null,null,null], active:0, items:[]};
+var S = {mode:"ssq", issue:{ssq:0, d3:0}, slots:[], active:0, buf:"", items:[], play:"单选"};
 
-function current(){ return DRAWS[state.issue]; }
+function draws(){ return S.mode==="ssq" ? SSQ : D3; }
+function cur(){ return draws()[S.issue[S.mode]]; }
+
+function resetSlots(){
+  S.slots = S.mode==="ssq" ? [null,null,null,null,null,null,null] : [null,null,null];
+  S.active = 0; S.buf = "";
+}
 
 function renderDraw(){
-  var d=current();
-  el("draw").innerHTML = d.front.map(function(x){return "<span class='b r'>"+pad2(x)+"</span>";}).join("")
-    + "<span class='b bl'>"+pad2(d.back[0])+"</span>";
+  var d = cur();
+  if(S.mode==="ssq"){
+    el("draw").innerHTML = d.front.map(function(x){return "<span class='b r'>"+pad2(x)+"</span>";}).join("")
+      + "<span class='b bl'>"+pad2(d.back[0])+"</span>";
+    el("drawNote").textContent = "一等奖单注 "+(d.prize1?d.prize1.toLocaleString():"—")+" 元 · 二等奖 "+(d.prize2?d.prize2.toLocaleString():"—")+" 元";
+  } else {
+    el("draw").innerHTML = d.digits.map(function(x){return "<span class='b r'>"+x+"</span>";}).join("");
+    el("drawNote").textContent = "单选 1040 元 · 组选3 346 元 · 组选6 173 元（固定奖金）";
+  }
+}
+
+function fillIssue(){
+  var sel = el("issue"); sel.innerHTML = "";
+  draws().forEach(function(d,i){
+    var o=document.createElement("option");
+    o.value=i;
+    o.textContent = d.code+"　"+d.date+(S.mode==="ssq" ? "" : "　"+d.digits.join(""));
+    sel.appendChild(o);
+  });
+  sel.value = String(S.issue[S.mode]);
+  sel.onchange = function(){ S.issue[S.mode] = +sel.value; renderDraw(); rejudge(); };
 }
 
 function renderSlots(){
   var box=el("slots"); box.innerHTML="";
-  for(var i=0;i<7;i++){
+  var n = S.slots.length;
+  for(var i=0;i<n;i++){
     var s=document.createElement("div");
-    s.className="s"+(i===6?" bl":"")+(state.slots[i]!==null?" on":"")+(i===state.active?" active":"");
-    s.textContent = state.slots[i]===null ? "" : pad2(state.slots[i]);
-    s.addEventListener("click",(function(idx){return function(){ state.active=idx; renderSlots(); };})(i));
+    var isBlue = (S.mode==="ssq" && i===6);
+    s.className = "s"+(isBlue?" bl":"")+(S.slots[i]!==null?" on":"")+(i===S.active?" active":"");
+    s.textContent = S.slots[i]===null ? "" : (S.mode==="ssq" ? pad2(S.slots[i]) : S.slots[i]);
+    s.addEventListener("click",(function(idx){return function(){ S.active=idx; renderSlots(); };})(i));
     box.appendChild(s);
   }
 }
@@ -147,112 +194,129 @@ function renderPad(){
   }
   var z=document.createElement("button"); z.textContent="0";
   z.addEventListener("click",function(){ type(0); }); pad.appendChild(z);
-  var del=document.createElement("button"); del.className="del wide"; del.textContent="删除";
+  var del=document.createElement("button"); del.className="del"; del.textContent="删除";
   del.addEventListener("click", back); pad.appendChild(del);
-  var nx=document.createElement("button"); nx.className="wide"; nx.textContent="下一格 →";
-  nx.addEventListener("click", function(){ state.active=Math.min(6,state.active+1); renderSlots(); }); pad.appendChild(nx);
+  var nx=document.createElement("button"); nx.textContent="下一格";
+  nx.addEventListener("click", function(){ S.active=Math.min(S.slots.length-1,S.active+1); renderSlots(); });
+  pad.appendChild(nx);
 }
 
-var buf = "";
 function type(v){
-  if(state.slots[state.active]===null || buf===""){ buf = String(v); }
-  else { buf += String(v); }
-  var val = parseInt(buf,10);
-  var max = state.active===6 ? 16 : 33;
-  if(buf.length>=2 || val*10>max){
-    if(val>=1 && val<=max){
-      state.slots[state.active]=val;
-      buf="";
-      state.active = state.active<6 ? state.active+1 : 6;
-      renderSlots();
-    } else {
-      // single digit that already needs to move on
-      if(buf.length===1 && v*10>max && v>=1 && v<=max){
-        state.slots[state.active]=v; buf="";
-        state.active = state.active<6 ? state.active+1 : 6; renderSlots();
-      }
-    }
+  if(S.mode==="d3"){
+    S.slots[S.active]=v;
+    S.active=Math.min(S.slots.length-1,S.active+1);
+    renderSlots(); return;
   }
+  var max = S.active===6 ? 16 : 33;
+  if(S.buf==="") S.buf=String(v); else S.buf+=String(v);
+  var val=parseInt(S.buf,10);
+  if(val>=1 && val<=max && (S.buf.length>=2 || val*10>max)){
+    S.slots[S.active]=val; S.buf="";
+    S.active=Math.min(6,S.active+1); renderSlots();
+  } else if(val>max){ S.buf=String(v); }
 }
 function back(){
-  if(state.slots[state.active]!==null && buf!==""){ buf=""; return; }
-  if(state.slots[state.active]!==null){ state.slots[state.active]=null; return; }
-  if(state.active>0){ state.active--; state.slots[state.active]=null; renderSlots(); }
+  if(S.mode==="ssq" && S.buf!==""){ S.buf=""; return; }
+  if(S.slots[S.active]!==null){ S.slots[S.active]=null; return; }
+  if(S.active>0){ S.active--; S.slots[S.active]=null; renderSlots(); }
 }
 
-function judge(front, back, d){
+function judgeSsq(front, back, d){
   var hits=0,i;
   for(i=0;i<6;i++) if(d.front.indexOf(front[i])>=0) hits++;
   var blue = back===d.back[0];
   var tier="未中奖", amount=0;
   if(hits===6 && blue){ tier="一等奖"; amount=d.prize1; }
   else if(hits===6){ tier="二等奖"; amount=d.prize2; }
-  else if(hits===5 && blue){ tier="三等奖"; amount=FIXED["三等奖"]; }
-  else if((hits===5)||(hits===4&&blue)){ tier="四等奖"; amount=FIXED["四等奖"]; }
-  else if((hits===4)||(hits===3&&blue)){ tier="五等奖"; amount=FIXED["五等奖"]; }
-  else if(blue && hits<=2){ tier="六等奖"; amount=FIXED["六等奖"]; }
-  return {tier:tier, amount:amount, hits:hits, blue:blue};
+  else if(hits===5 && blue){ tier="三等奖"; amount=SSQ_FIXED["三等奖"]; }
+  else if((hits===5)||(hits===4&&blue)){ tier="四等奖"; amount=SSQ_FIXED["四等奖"]; }
+  else if((hits===4)||(hits===3&&blue)){ tier="五等奖"; amount=SSQ_FIXED["五等奖"]; }
+  else if(blue && hits<=2){ tier="六等奖"; amount=SSQ_FIXED["六等奖"]; }
+  return {tier:tier, amount:amount};
+}
+
+function judgeD3(pick, play, multiple, d){
+  var win, i;
+  if(play==="单选"){ win = pick.join("")===d.digits.join(""); }
+  else { win = pick.slice().sort().join("")===d.digits.slice().sort().join(""); }
+  return win ? {tier:play, amount:D3_PRIZE[play]*multiple} : {tier:"未中奖", amount:0};
 }
 
 function addTicket(){
-  var f=state.slots.slice(0,6), b=state.slots[6];
-  if(f.some(function(x){return x===null;}) || b===null){ alert("请把 6 个红球和 1 个蓝球都填满"); return; }
-  if(new Set(f).size!==6){ alert("红球不能重复"); return; }
-  var d=current();
-  var r=judge(f.slice().sort(function(a,b){return a-b;}), b, d);
-  state.items.push({front:f.slice().sort(function(a,b){return a-b;}), back:b, res:r});
-  state.slots=[null,null,null,null,null,null,null]; state.active=0; buf="";
-  renderSlots(); renderList();
+  if(S.mode==="ssq"){
+    var f=S.slots.slice(0,6), b=S.slots[6];
+    if(f.some(function(x){return x===null;})||b===null){ alert("请把 6 个红球和 1 个蓝球都填满"); return; }
+    if(new Set(f).size!==6){ alert("红球不能重复"); return; }
+    f.sort(function(a,b){return a-b;});
+    var r=judgeSsq(f,b,cur());
+    S.items.push({tag:"双色球", label:f.map(pad2).join(" ")+" + "+pad2(b), res:r, cost:2,
+      rejudge:function(d){ return judgeSsq(f,b,d); }});
+  } else {
+    if(S.slots.some(function(x){return x===null;})){ alert("请填满 3 位数字"); return; }
+    var m=Math.max(1, Math.min(99, parseInt(el("mult").value,10)||1));
+    var p=S.slots.slice();
+    if(S.play==="组选3" && new Set(p).size!==2){ alert("组选3 必须有两个数字相同，比如 1 1 9"); return; }
+    if(S.play==="组选6" && new Set(p).size!==3){ alert("组选6 必须三个数字都不同"); return; }
+    var r2=judgeD3(p,S.play,m,cur());
+    S.items.push({tag:"3D", label:p.join(" ")+" ×"+m+"  "+S.play, res:r2, cost:D3_COST*m,
+      rejudge:function(d){ return judgeD3(p,S.play,m,d); }});
+  }
+  resetSlots(); renderSlots(); renderList();
+}
+
+function rejudge(){
+  S.items.forEach(function(it){ it.res = it.rejudge(cur()); });
+  renderList();
 }
 
 function renderList(){
   var box=el("list");
-  if(!state.items.length){ box.innerHTML="<p class='hint'>还没有添加号码。</p>"; el("total").style.display="none"; return; }
+  if(!S.items.length){ box.innerHTML="<p class='hint'>还没有添加号码。</p>"; el("total").style.display="none"; return; }
   box.innerHTML="";
   var sum=0;
-  state.items.forEach(function(it,i){
+  S.items.forEach(function(it){
     sum += it.res.amount;
     var row=document.createElement("div"); row.className="item";
-    var nums = it.front.map(pad2).join(" ")+" + "+pad2(it.back);
     var win = it.res.amount>0;
-    row.innerHTML = "<span class='nums'>"+nums+"</span>"+
+    row.innerHTML = "<span class='nums'>"+it.label+"</span>"+
       "<span class='res "+(win?"win":"miss")+"'>"+it.res.tier+(win?" "+it.res.amount.toLocaleString()+" 元":"")+"</span>";
     box.appendChild(row);
   });
   el("total").style.display="flex";
-  el("sum").textContent = sum.toLocaleString()+" 元";
+  el("sum").textContent=sum.toLocaleString()+" 元";
 }
 
-function fillIssue(){
-  var sel=el("issue");
-  DRAWS.forEach(function(d,i){
-    var o=document.createElement("option");
-    o.value=i; o.textContent=d.code+"　"+d.date;
-    sel.appendChild(o);
-  });
-  sel.value=String(DRAWS.length-1);
-  sel.addEventListener("change",function(){
-    state.issue=+sel.value; renderDraw();
-    state.items.forEach(function(it){ it.res = judge(it.front, it.back, current()); });
-    renderList();
-  });
+function setMode(m){
+  S.mode=m; resetSlots();
+  document.querySelectorAll(".modes button").forEach(function(b){ b.classList.toggle("on", b.dataset.m===m); });
+  el("plays").style.display = m==="d3" ? "flex" : "none";
+  el("multRow").style.display = m==="d3" ? "flex" : "none";
+  el("inputTitle").textContent = m==="ssq" ? "你的号码（单式：6 红 + 1 蓝）" : "你的号码（3 位数字）";
+  el("inputHint").textContent = m==="ssq"
+    ? "点格子选中，再按数字键；每位两位，填满自动跳下一格。"
+    : "点格子选中，按一个数字就跳到下一格。组选3 要有一对相同数字，组选6 三位都不同。";
+  fillIssue(); renderDraw(); renderSlots();
+  S.items = S.items.filter(function(it){ return it.tag === (m==="ssq"?"双色球":"3D"); });
+  renderList();
 }
 
 function main(){
-  fillIssue(); renderDraw(); renderSlots(); renderPad();
+  setMode("ssq");
+  renderPad();
+  document.querySelectorAll(".modes button").forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.dataset.m); });
+  });
+  document.querySelectorAll(".plays button").forEach(function(b){
+    b.addEventListener("click", function(){
+      S.play=b.dataset.p;
+      document.querySelectorAll(".plays button").forEach(function(x){ x.classList.toggle("on", x===b); });
+    });
+  });
   el("add").addEventListener("click", addTicket);
-  el("clear").addEventListener("click", function(){
-    state.slots=[null,null,null,null,null,null,null]; state.active=0; buf=""; renderSlots();
-  });
-  el("pick").addEventListener("click", function(){ el("file").click(); });
-  el("file").addEventListener("change", function(e){
-    var f=e.target.files&&e.target.files[0]; if(!f) return;
-    var url=URL.createObjectURL(f);
-    el("photo").innerHTML="<img src='"+url+"' alt='票面'>";
-  });
+  el("clear").addEventListener("click", function(){ resetSlots(); renderSlots(); });
 }
 if(typeof document!=="undefined" && document.getElementById("slots")) main();
-if(typeof module!=="undefined") module.exports={judge:judge,DRAWS:DRAWS,FIXED:FIXED};
+if(typeof module!=="undefined") module.exports={judgeSsq:judgeSsq, judgeD3:judgeD3, SSQ:SSQ, D3:D3};
 })();
 </script>
 </body>
