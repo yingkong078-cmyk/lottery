@@ -115,6 +115,23 @@
 </div>
 
 <div class="card">
+  <h2>拍照识别</h2>
+  <div class="row">
+    <button class="ghost" id="pick">选择图片</button>
+    <button class="ghost" id="ocrBtn">识别文字</button>
+  </div>
+  <input type="file" id="file" accept="image/*" capture="environment" style="display:none">
+  <div id="photo" style="margin-top:10px"></div>
+  <textarea id="ocrText" placeholder="识别结果会出现在这里，也可以手动粘贴"
+    style="width:100%;min-height:86px;margin-top:10px;padding:10px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font:13px/1.6 ui-monospace,monospace;resize:vertical"></textarea>
+  <div class="row">
+    <button id="parse">从文字解析并填入</button>
+  </div>
+  <p class="hint" id="ocrNote" style="margin-top:8px">首次识别会加载模型（约 15 MB，只加载一次，之后离线可用）。</p>
+</div>
+
+<div class="card">
   <h2>对奖结果</h2>
   <div class="list" id="list"><p class="hint">还没有添加号码。</p></div>
   <div class="total" id="total" style="display:none"><span>合计</span><span id="sum">0 元</span></div>
@@ -300,6 +317,66 @@ function setMode(m){
   renderList();
 }
 
+var lastImage=null, ocrLoaded=false, workerRef=null;
+
+function loadTesseract(){
+  if(ocrLoaded) return Promise.resolve();
+  return new Promise(function(res, rej){
+    var s=document.createElement("script");
+    s.src="ocr/tesseract.min.js";
+    s.onload=function(){ ocrLoaded=true; res(); };
+    s.onerror=function(){ rej(new Error("无法加载识别脚本")); };
+    document.head.appendChild(s);
+  });
+}
+
+function runOcr(){
+  if(!lastImage){ el("ocrNote").textContent="先选一张票面照片。"; return; }
+  el("ocrNote").textContent="正在加载模型（约 15 MB）…";
+  loadTesseract().then(function(){
+    return Tesseract.createWorker("eng", 1, {
+      workerPath: "ocr/worker.min.js",
+      corePath: "ocr/tesseract-core-simd.wasm.js",
+      langPath: "ocr/lang"
+    });
+  }).then(function(w){
+    workerRef=w;
+    return w.setParameters({ tessedit_char_whitelist: "0123456789 -", preserve_interword_spaces: "1" });
+  }).then(function(){ return workerRef.recognize(lastImage); })
+    .then(function(out){
+      el("ocrText").value = out.data.text || "";
+      el("ocrNote").textContent = "识别完成。下面是原文，请核对后点「解析并填入」。";
+      if(workerRef){ workerRef.terminate(); workerRef=null; }
+    })
+    .catch(function(e){
+      el("ocrNote").textContent = "识别失败："+(e && e.message ? e.message : e)+"。可以直接手动输入。";
+      if(workerRef){ try{ workerRef.terminate(); }catch(_){} workerRef=null; }
+    });
+}
+
+function parseText(text){
+  var out=[];
+  if(S.mode==="ssq"){
+    var re=/(\d{2})\s+(\d{2})\s+(\d{2})\s+(\d{2})\s+(\d{2})\s+(\d{2})\s*[-\u2013\u2014]\s*(\d{1,2})/g, m;
+    while((m=re.exec(text))) out.push(m.slice(1,8).map(Number));
+  } else {
+    var re2=/(\d)\s+(\d)\s+(\d)/g, m2;
+    while((m2=re2.exec(text))) out.push(m2.slice(1,4).map(Number));
+  }
+  return out;
+}
+
+function applyParsed(){
+  var hits = parseText(el("ocrText").value);
+  if(!hits.length){ el("ocrNote").textContent="没解析出号码。检查上面的原文，或者手动输入。"; return; }
+  var first = hits[0];
+  resetSlots();
+  for(var i=0;i<S.slots.length && i<first.length;i++) S.slots[i]=first[i];
+  S.active = Math.min(S.slots.length-1, first.length);
+  renderSlots();
+  el("ocrNote").textContent = "识别到 "+hits.length+" 组，已填入第 1 组："+first.join(" ")+"。请核对后再加入。";
+}
+
 function main(){
   setMode("ssq");
   renderPad();
@@ -314,6 +391,18 @@ function main(){
   });
   el("add").addEventListener("click", addTicket);
   el("clear").addEventListener("click", function(){ resetSlots(); renderSlots(); });
+  el("pick").addEventListener("click", function(){ el("file").click(); });
+  el("file").addEventListener("change", function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    var img=document.createElement("img");
+    img.style.maxWidth="100%"; img.style.borderRadius="10px"; img.style.border="1px solid var(--line)";
+    img.src=URL.createObjectURL(f);
+    el("photo").innerHTML=""; el("photo").appendChild(img);
+    lastImage=img;
+    el("ocrNote").textContent="图片已就绪。点「识别文字」，或者直接手动输入。";
+  });
+  el("ocrBtn").addEventListener("click", runOcr);
+  el("parse").addEventListener("click", applyParsed);
 }
 if(typeof document!=="undefined" && document.getElementById("slots")) main();
 if(typeof module!=="undefined") module.exports={judgeSsq:judgeSsq, judgeD3:judgeD3, SSQ:SSQ, D3:D3};
