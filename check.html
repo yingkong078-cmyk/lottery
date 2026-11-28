@@ -129,6 +129,7 @@
     <button id="parse">从文字解析并填入</button>
   </div>
   <p class="hint" id="ocrNote" style="margin-top:8px">首次识别会加载模型（约 15 MB，只加载一次，之后离线可用）。</p>
+  <p class="hint" id="ocrStatus" style="margin-top:4px;color:var(--red)"></p>
 </div>
 
 <div class="card">
@@ -318,40 +319,71 @@ function setMode(m){
 }
 
 var lastImage=null, ocrLoaded=false, workerRef=null;
+var OCR_FILES=["ocr/tesseract.min.js","ocr/worker.min.js","ocr/tesseract-core-simd.wasm.js","ocr/lang/eng.traineddata.gz"];
+
+function status(msg, bad){ el("ocrStatus").textContent = msg || ""; }
+
+function diagnose(){
+  var missing=[];
+  return OCR_FILES.reduce(function(chain, f){
+    return chain.then(function(){
+      return fetch(f, {method:"HEAD"}).then(function(r){
+        if(!r.ok) missing.push(f+" → HTTP "+r.status);
+      }).catch(function(){ missing.push(f+" → 网络错误"); });
+    });
+  }, Promise.resolve()).then(function(){ return missing; });
+}
 
 function loadTesseract(){
   if(ocrLoaded) return Promise.resolve();
   return new Promise(function(res, rej){
     var s=document.createElement("script");
     s.src="ocr/tesseract.min.js";
-    s.onload=function(){ ocrLoaded=true; res(); };
-    s.onerror=function(){ rej(new Error("无法加载识别脚本")); };
+    s.onload=function(){
+      if(typeof Tesseract==="undefined"){ rej(new Error("脚本已加载但没有导出 Tesseract")); return; }
+      ocrLoaded=true; res();
+    };
+    s.onerror=function(){ rej(new Error("无法加载 ocr/tesseract.min.js")); };
     document.head.appendChild(s);
   });
 }
 
 function runOcr(){
-  if(!lastImage){ el("ocrNote").textContent="先选一张票面照片。"; return; }
-  el("ocrNote").textContent="正在加载模型（约 15 MB）…";
-  loadTesseract().then(function(){
-    return Tesseract.createWorker("eng", 1, {
-      workerPath: "ocr/worker.min.js",
-      corePath: "ocr/tesseract-core-simd.wasm.js",
-      langPath: "ocr/lang"
-    });
-  }).then(function(w){
-    workerRef=w;
-    return w.setParameters({ tessedit_char_whitelist: "0123456789 -", preserve_interword_spaces: "1" });
-  }).then(function(){ return workerRef.recognize(lastImage); })
-    .then(function(out){
-      el("ocrText").value = out.data.text || "";
-      el("ocrNote").textContent = "识别完成。下面是原文，请核对后点「解析并填入」。";
-      if(workerRef){ workerRef.terminate(); workerRef=null; }
-    })
-    .catch(function(e){
-      el("ocrNote").textContent = "识别失败："+(e && e.message ? e.message : e)+"。可以直接手动输入。";
-      if(workerRef){ try{ workerRef.terminate(); }catch(_){} workerRef=null; }
-    });
+  if(!lastImage){ status("先选一张票面照片。"); return; }
+  status("正在检查识别文件…");
+  diagnose().then(function(missing){
+    if(missing.length){
+      status("缺少文件，OCR 无法启动：\n"+missing.join("\n")+"\n（需要把 zip 里的 ocr 文件夹一起上传）");
+      return null;
+    }
+    status("正在加载模型（约 15 MB，首次较慢）…");
+    return loadTesseract()
+      .then(function(){
+        return Tesseract.createWorker("eng", 1, {
+          workerPath: "ocr/worker.min.js",
+          corePath: "ocr/",
+          langPath: "ocr/lang"
+        });
+      })
+      .then(function(w){
+        workerRef=w;
+        status("模型已加载，正在识别…");
+        return w.setParameters({ tessedit_char_whitelist: "0123456789 -", preserve_interword_spaces: "1" });
+      })
+      .then(function(){ return workerRef.recognize(lastImage); })
+      .then(function(out){
+        var text=(out.data && out.data.text) || "";
+        el("ocrText").value = text;
+        status(text.trim() ? "" : "识别完成，但没有读出文字（照片可能太模糊或角度太偏）。");
+        el("ocrNote").textContent = text.trim()
+          ? "识别完成。核对下面的原文，再点「解析并填入」。"
+          : "没读到文字，可以直接手动输入。";
+        if(workerRef){ workerRef.terminate(); workerRef=null; }
+      });
+  }).catch(function(e){
+    status("识别失败："+(e && e.message ? e.message : String(e)));
+    if(workerRef){ try{ workerRef.terminate(); }catch(_){} workerRef=null; }
+  });
 }
 
 function parseText(text){
